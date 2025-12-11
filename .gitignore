@@ -1,0 +1,16 @@
+# Ignore compiled binaries
+multithreaded
+test_sanity
+
+# Ignore generated text files
+*.txt
+
+# Ignore backup directories
+files/
+files_backup/
+
+# Ignore other temporary or system files
+*.o
+*.log
+*.swp
+.DS_Store
