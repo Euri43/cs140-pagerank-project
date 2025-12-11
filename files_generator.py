@@ -1,23 +1,10 @@
 #!/usr/bin/env python3
-"""
-CS 140 Project 2 - Files Generator
-Generates directory structures with files for testing PageRank implementation.
-
-Usage: python3 files_generator.py <MAX_FILES> <MAX_DIRS> <MAX_DEPTH> <DIR_STRUCTURE>
-
-Arguments:
-    MAX_FILES: Maximum number of files per directory (1-10)
-    MAX_DIRS: Maximum number of subdirectories per directory (1-10)
-    MAX_DEPTH: Maximum depth of directory tree (1-10)
-    DIR_STRUCTURE: Type of structure (forest, connected, full, random)
-"""
 
 import os
 import sys
 import random
 import shutil
 import string
-
 
 class FileInfo:
     """Class to store information about a file."""
@@ -26,7 +13,6 @@ class FileInfo:
         self.name = name  # Just the filename (e.g., file_0.abc)
         self.directory = directory  # Parent directory path
         self.relative = os.path.relpath(path, 'files')  # Relative to files/
-
 
 class FilesGenerator:
     """Generates file structures for testing."""
