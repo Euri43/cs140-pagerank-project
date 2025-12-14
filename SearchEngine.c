@@ -15,4 +15,22 @@ int main(int argc, char **argv) {
     int NPROC = atoi(argv[2]);
     int MAX_ITERS = atoi(argv[3]);
     double alpha = atof(argv[4]);
+
+    char *cmd = NULL;
+    size_t len_cmd = 0;
+
+    while (1) {
+        // Accept command from user
+        printf("Run Command: ");
+        getline(&cmd, &len_cmd, stdin);
+        cmd[strcspn(cmd, "\n")] = 0;
+
+        // cmd: QUIT, exit the program
+        if (strcmp(cmd, "QUIT") == 0) {
+            break;
+        }
+    }
+
+    free(cmd);
+    return 0;
 }
