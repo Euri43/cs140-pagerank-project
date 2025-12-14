@@ -21,7 +21,29 @@ int csr_build_from_struct(const char *struct_path,
 
 // Load the entire CSR from P_CSR.bin into memory.
 int load_full(const char *csr_path, CSR *g_out) {
+    // Open file
+    FILE *f = fopen(csr_path, "rb");
+    if (!f) {
+        perror("fopen csr path");
+        return -1;
+    }
 
+    // Read number of files and edges into g_out
+    fread(&g_out->n, sizeof(int32_t), 1, f);
+    fread(&g_out->nnz, sizeof(int32_t), 1, f);
+
+    // Allocate rows, columns, and outlinks
+    g_out->row_ptr = malloc((g_out->n + 1) * sizeof(int32_t));
+    g_out->col_idx = malloc(g_out->nnz * sizeof(int32_t));
+    g_out->outdeg = malloc(g_out->n * sizeof(int32_t));
+
+    // Read rows, columns, and outlinks into g_out
+    fread(g_out->row_ptr, sizeof(int32_t), g_out->n + 1, f);
+    fread(g_out->col_idx, sizeof(int32_t), g_out->nnz, f);
+    fread(g_out->outdeg, sizeof(int32_t), g_out->n, f);
+
+    fclose(f);
+    return 0;
 }
 
 // Load CSR from P_CSR.bin into memory.
