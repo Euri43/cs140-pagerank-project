@@ -19,6 +19,10 @@ int main(int argc, char **argv) {
     char *cmd = NULL;
     size_t len_cmd = 0;
 
+    char *file = NULL;
+    size_t len_file = 0;
+    int csr = 0;
+
     while (1) {
         // Accept command from user
         printf("Run Command: ");
@@ -28,6 +32,19 @@ int main(int argc, char **argv) {
         // cmd: QUIT, exit the program
         if (strcmp(cmd, "QUIT") == 0) {
             break;
+        }
+
+        // cmd: PAGERANK SETUP, create a CSR
+        else if (strcmp(cmd, "PAGERANK SETUP") == 0) {
+            // Accept STRUCT_N_file_links.txt from user
+            printf("Filename (.txt): ");
+            getline(&file, &len_file, stdin);
+            file[strcspn(file, "\n")] = 0;
+
+            // TODO: CSR on file
+
+            // CSR is available from PAGERANK SETUP
+            csr = 1;
         }
     }
 
