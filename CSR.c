@@ -59,7 +59,19 @@ int load_rows(const char *csr_path,
 
 // Free CSR heap allocations.
 void csr_free(CSR *g) {
+    if (!g) {
+        return;
+    }
 
+    // Free pointer allocations
+    free(g->row_ptr);
+    free(g->col_idx);
+    free(g->outdeg);
+
+    // Reset pointers to NULL
+    g->row_ptr = NULL;
+    g->col_idx = NULL;
+    g->outdeg = NULL;
 }
 
 // Full P * pi (all rows), also returns dangling mass.
