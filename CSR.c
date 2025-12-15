@@ -79,7 +79,33 @@ void ppi_step_full(const CSR *g,
                 const double *pi_in, // length g->n
                 double *pi_out, // length g->n (must be zeroed)
                 double *dangling_out) { // may be NULL
-    
+
+    // Zero pi_out to avoid complications from accumulation
+    for (int i = 0; i < g->n; i ++) {
+        pi_out[i] = 0.0;
+    }
+
+    // Zero dangling_out, if it's not NULL
+    if (dangling_out) {
+        *dangling_out = 0.0;
+    }
+
+    // Perform the CSR equation (Section 2.4)
+    for (int j = 0; j < g->n; j ++) {
+        for (int k = g->row_ptr[j]; k < g->row_ptr[j + 1]; k ++) {
+            int col = g->col_idx[k];
+            pi_out[j] += pi_in[col] / g->outdeg[col];
+        }
+    }
+
+    // Identify dangling nodes (Section 3.2.2)
+    if (dangling_out) {
+        for (int m = 0; m < g->n; m ++) {
+            if(g->outdeg[m] == 0) {
+                *dangling_out += pi_in[m];
+            }
+        }
+    }
 } 
                 
 // Partial P * pi for rows [start_row, end_row)
