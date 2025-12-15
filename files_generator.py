@@ -52,7 +52,7 @@ class FilesGenerator:
         
         for _ in range(num_subdirs):
             # Name subdirectory as dir_XXX where XXX is the counter
-            dir_name = f"dir_{self.dir_counter}"
+            dir_name = f"dir_{self.dir_counter:03d}"    # Edited to be zero-indexed and fixed-width
             self.dir_counter += 1
             
             dir_path = os.path.join(base_path, dir_name)
@@ -75,7 +75,7 @@ class FilesGenerator:
                 extension = self.get_random_extension()
                 
                 # Name file as file_XXX.EXT where XXX is the counter
-                file_name = f"file_{self.file_counter}.{extension}"
+                file_name = f"file_{self.file_counter:03d}.{extension}" # Edited to be zero-indexed and fixed-width
                 self.file_counter += 1
                 
                 file_path = os.path.join(directory, file_name)
@@ -238,18 +238,18 @@ class FilesGenerator:
         print(f"\nYou can now run: ./multithreaded <num_threads> {self.dir_structure}")
 
 
-def validate_arguments(max_files, max_dirs, max_depth, dir_structure):
+def validate_arguments(max_files, max_dirs, max_depth, dir_structure):  # Edited for MAX ranges to include 0
     """Validate command-line arguments."""
-    if not (1 <= max_files <= 10):
-        print("ERROR: MAX_FILES must be between 1 and 10")
+    if not (0 <= max_files <= 10):  
+        print("ERROR: MAX_FILES must be between 0 and 10")
         return False
     
-    if not (1 <= max_dirs <= 10):
-        print("ERROR: MAX_DIRS must be between 1 and 10")
+    if not (0 <= max_dirs <= 10):
+        print("ERROR: MAX_DIRS must be between 0 and 10")
         return False
     
-    if not (1 <= max_depth <= 10):
-        print("ERROR: MAX_DEPTH must be between 1 and 10")
+    if not (0 <= max_depth <= 10):
+        print("ERROR: MAX_DEPTH must be between 0 and 10")
         return False
     
     valid_structures = ['forest', 'connected', 'full', 'random']
