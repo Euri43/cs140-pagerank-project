@@ -1,6 +1,8 @@
 # Ignore compiled binaries
 multithreaded
 test_sanity
+SearchEngine
+CSR
 
 # Ignore generated text files
 *.txt
