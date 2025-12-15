@@ -28,7 +28,7 @@ int load_full(const char *csr_path, CSR *g_out) {
         return -1;
     }
 
-    // Read number of files and edges into g_out
+    // Read number of rows and columns into g_out
     fread(&g_out->n, sizeof(int32_t), 1, f);
     fread(&g_out->nnz, sizeof(int32_t), 1, f);
 
@@ -42,6 +42,7 @@ int load_full(const char *csr_path, CSR *g_out) {
     fread(g_out->col_idx, sizeof(int32_t), g_out->nnz, f);
     fread(g_out->outdeg, sizeof(int32_t), g_out->n, f);
 
+    // End of function; close file
     fclose(f);
     return 0;
 }
@@ -52,6 +53,49 @@ int load_rows(const char *csr_path,
             int32_t end_row,
             CSR *g_partial_out) {
     
+    // Open file
+    FILE *f = fopen(csr_path, "rb");
+    if (!f) {
+        perror("fopen csr path");
+        return -1;
+    }
+
+    // Read total number of rows and columns into temporary variables
+    int32_t temp_n = 0;
+    int32_t temp_nnz = 0;
+    fread(&temp_n, sizeof(int32_t), 1, f);
+    fread(&temp_nnz, sizeof(int32_t), 1, f);
+
+    // Read full row to determine start/end
+    int32_t *row = malloc((temp_n + 1) * sizeof(int32_t));
+    fread(row, sizeof(int32_t), temp_n + 1, f);
+
+    // Get partial number of rows and columns
+    g_partial_out->n = end_row - start_row;
+    g_partial_out->nnz = row[end_row] - row[start_row];
+
+    // Allocate rows and columns
+    g_partial_out->row_ptr = malloc((g_partial_out->n + 1) * sizeof(int32_t));
+    g_partial_out->col_idx = malloc(g_partial_out->nnz * sizeof(int32_t));
+
+    // Adjust row indexing to prevent segmentation faults
+    for (int i = 0; i < g_partial_out->n + 1; i ++) {
+        g_partial_out->row_ptr[i] = row[start_row + i] - row[start_row];
+    }
+
+    // Read columns into g_partial_out, offset skipping rows before slice
+    fseek(f, (temp_n + row[start_row] + 3) * sizeof(int32_t), SEEK_SET);
+    fread(g_partial_out->col_idx, sizeof(int32_t), g_partial_out->nnz, f);
+
+    // Read outlinks into g_partial_out, offset skipping past col_idx entries
+    g_partial_out->outdeg = malloc(temp_n * sizeof(int32_t));
+    fseek(f, (temp_n + temp_nnz + 3) * sizeof(int32_t), SEEK_SET);
+    fread(g_partial_out->outdeg, sizeof(int32_t), temp_n, f);
+
+    // End of function; free memory + close file
+    free(row);
+    fclose(f);
+    return 0;
 }
 // NOTE: g_partial_out is a self-contained CSR.
 // This means that "n" is (end_row - start_row), i.e.,
@@ -59,6 +103,7 @@ int load_rows(const char *csr_path,
 
 // Free CSR heap allocations.
 void csr_free(CSR *g) {
+    // CSR doesn't exist
     if (!g) {
         return;
     }
