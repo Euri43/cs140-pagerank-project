@@ -1,16 +1,4 @@
-#define _GNU_SOURCE
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-
-typedef struct {
-    int32_t n; // number of files (rows)
-    int32_t nnz; // number of non-zero edges
-    int32_t *row_ptr; // length n+1, from vector r
-    int32_t *col_idx; // length nnz, from vector c
-    int32_t *outdeg; // length n, not the v vector; see next part
-} CSR;
+#include "csr.h"
 
 // Build CSR from Part 1 output, and write graph + nodes files.
 int csr_build_from_struct(const char *struct_path,
@@ -61,8 +49,7 @@ int load_rows(const char *csr_path,
     }
 
     // Read total number of rows and columns into temporary variables
-    int32_t temp_n = 0;
-    int32_t temp_nnz = 0;
+    int32_t temp_n = 0, temp_nnz = 0;
     fread(&temp_n, sizeof(int32_t), 1, f);
     fread(&temp_nnz, sizeof(int32_t), 1, f);
 
@@ -139,7 +126,9 @@ void ppi_step_full(const CSR *g,
     for (int j = 0; j < g->n; j ++) {
         for (int k = g->row_ptr[j]; k < g->row_ptr[j + 1]; k ++) {
             int col = g->col_idx[k];
-            pi_out[j] += pi_in[col] / g->outdeg[col];
+            if (g->outdeg[col] > 0) {
+                pi_out[j] += pi_in[col] / g->outdeg[col];
+            }
         }
     }
 
@@ -168,9 +157,11 @@ void ppi_step_partial(const CSR *g,
 
     // Perform the CSR equation (Section 2.4) on [start_row, end_row)
     for (int i = start_row; i < end_row; i ++) {
-        for (int j = g->row_ptr[i]; j < g->row_ptr[i + 1]; j ++) {
+        for (int j = g->row_ptr[i - start_row]; j < g->row_ptr[i - start_row + 1]; j ++) {
             int col = g->col_idx[j];
-            pi_out[i] += pi_in[col] / g->outdeg[col];
+            if (g->outdeg[col] > 0) {
+                pi_out[i] += pi_in[col] / g->outdeg[col];
+            }
         }
     }
 
