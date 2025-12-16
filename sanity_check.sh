@@ -25,6 +25,8 @@ BACKUP_DIR="files_backup"
 
 # Executables
 MULTITHREADED_EXEC="./multithreaded"
+CSR_EXEC="./CSR"
+CSR_TEST_EXEC="./csr_tester"
 FILES_GENERATOR=(python3 ../files_generator.py)  # safer array invocation
 
 # Print helpers
@@ -150,8 +152,30 @@ test_compilation() {
         print_success "No warnings"
     fi
 
+    # Test 1.4: Compile CSR
+    print_section "Test 1.4: Compile CSR"
+    if gcc -o CSR ../CSR.c -Wall -Wextra 2>csr_errors.txt; then
+        print_success "CSR compiled"
+    else
+        print_fail "CSR compilation failed"
+        cat csr_errors.txt
+        return 1
+    fi
+
+    # Test 1.5: Compile CSR Tester
+    print_section "Test 1.5: Compile CSR Tester"
+    if gcc -o csr_tester ../csr_tester.c -Wall -Wextra 2>csrtest_errors.txt; then
+        print_success "CSR tester compiled"
+    else
+        print_fail "CSR tester compilation failed"
+        cat csrtest_errors.txt
+        return 1
+    fi
+
     # Cleanup temporary compilation output
     rm -f compile_errors.txt
+    rm -f csr_errors.txt
+    rm -f csrtest_errors.txt
 }
 
 # "STRUCT N file links.txt" for spec compliance
@@ -223,15 +247,76 @@ test_generated_structures() {
     done
 }
 
+test_csr() {
+    print_header "TEST SUITE 4: CSR DATA STRUCTURE VALIDATION"
+
+    if [[ ! -x "$CSR_EXEC" ]]; then
+        print_fail "CSR executable not found or not executable"
+        return
+    fi
+
+    print_section "Test 4.1: Deterministic Graph Generation"
+
+    rm -rf files
+    mkdir -p files
+
+    # Small deterministic graph with a dangling node
+    # 0 -> 1,2
+    # 1 -> 2
+    # 2 -> (dangling)
+    cat > "STRUCT N file links.txt" <<EOF
+0|files/0|[]|[files/1,files/2]
+1|files/1|[files/0]|[files/2]
+2|files/2|[files/0,files/1]|[]
+EOF
+    print_success "Deterministic graph created (includes dangling node)"
+
+    print_section "Test 4.2: CSR Construction & Disk I/O"
+
+    if timeout 10 "$CSR_EXEC" "STRUCT N file links.txt" files/graph.csr files/nodes.txt; then
+        print_success "CSR file constructed"
+    else
+        print_fail "CSR construction failed"
+        return
+    fi
+
+    [[ -s files/graph.csr ]] \
+        && print_success "CSR binary file is non-empty" \
+        || print_fail "CSR binary file is empty or missing"
+}
+
+test_csr_internals() {
+    print_header "TEST SUITE 5: CSR INTERNAL UNIT TESTS"
+
+    print_section "Test 5.1: Compiling CSR Testing File"
+    
+    if [ ! -f "$CSR_TEST_EXEC" ]; then
+        print_fail "Failed to compile csr_tester"
+        return
+    fi
+
+    if timeout 10 "$CSR_TEST_EXEC"; then
+        print_success "CSR internal unit tests passed"
+    else
+        print_fail "CSR internal unit tests failed"
+    fi
+}
+
 # Main execution
 parse_args "$@"
 setup
 test_compilation
 test_single_threaded
 test_generated_structures
+test_csr
+test_csr_internals
 teardown
 
 echo
 echo -e "${BOLD}=== SUMMARY ===${NC}"
 echo "Passed: $TEST_PASSED / $TEST_TOTAL"
 echo "Failed: $TEST_FAILED / $TEST_TOTAL"
+
+[[ $TEST_FAILED -eq 0 ]] \
+    && echo -e "${GREEN}All sanity checks passed.${NC}" \
+    || echo -e "${RED}Some sanity checks failed.${NC}"
