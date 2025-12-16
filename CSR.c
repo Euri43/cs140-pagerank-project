@@ -123,20 +123,16 @@ void ppi_step_full(const CSR *g,
     }
 
     // Perform the CSR equation (Section 2.4)
-    for (int j = 0; j < g->n; j ++) {
-        for (int k = g->row_ptr[j]; k < g->row_ptr[j + 1]; k ++) {
-            int col = g->col_idx[k];
-            if (g->outdeg[col] > 0) {
-                pi_out[j] += pi_in[col] / g->outdeg[col];
-            }
-        }
-    }
-
     // Identify dangling nodes (Section 3.2.2)
-    if (dangling_out) {
-        for (int m = 0; m < g->n; m ++) {
-            if(g->outdeg[m] == 0) {
-                *dangling_out += pi_in[m];
+    // Approach indicated by PageRank (Section 3.2.3.1.f)
+    for (int j = 0; j < g->n; j ++) {
+        if (dangling_out && g->outdeg[j] == 0) {
+            *dangling_out += pi_in[j];
+        }
+        else {
+            for (int k = g->row_ptr[j]; k < g->row_ptr[j + 1]; k ++) {
+                int col = g->col_idx[k];
+                pi_out[col] += pi_in[j] / g->outdeg[j];
             }
         }
     }
@@ -156,20 +152,16 @@ void ppi_step_partial(const CSR *g,
     }
 
     // Perform the CSR equation (Section 2.4) on [start_row, end_row)
-    for (int i = start_row; i < end_row; i ++) {
-        for (int j = g->row_ptr[i - start_row]; j < g->row_ptr[i - start_row + 1]; j ++) {
-            int col = g->col_idx[j];
-            if (g->outdeg[col] > 0) {
-                pi_out[i] += pi_in[col] / g->outdeg[col];
-            }
-        }
-    }
-
     // Identify dangling nodes (Section 3.2.2)
-    if (dangling_out) {
-        for (int m = start_row; m < end_row; m ++) {
-            if(g->outdeg[m] == 0) {
-                *dangling_out += pi_in[m];
+    // Approach indicated by PageRank (Section 3.2.3.1.f)
+    for (int i = start_row; i < end_row; i ++) {
+        if (dangling_out && g->outdeg[i] == 0) {
+            *dangling_out += pi_in[i];
+        }
+        else {
+            for (int j = g->row_ptr[i - start_row]; j < g->row_ptr[i - start_row + 1]; j ++) {
+                int col = g->col_idx[j];
+                pi_out[col] += pi_in[i] / g->outdeg[i];
             }
         }
     }
