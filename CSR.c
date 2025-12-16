@@ -167,7 +167,7 @@ void ppi_step_partial(const CSR *g,
 
     // Identify dangling nodes (Section 3.2.2)
     if (dangling_out) {
-        for (int m = 0; m < g->n; m ++) {
+        for (int m = start_row; m < end_row; m ++) {
             if(g->outdeg[m] == 0) {
                 *dangling_out += pi_in[m];
             }
