@@ -11,7 +11,7 @@ void pr_map(int worker_id,
     FILE *f_csr = fopen(csr_path, "rb");
     if (!f_csr) {
         perror("fopen csr path");
-        return;
+        exit(0);
     }
 
     // Read total number of rows into a temporary variable
@@ -32,7 +32,7 @@ void pr_map(int worker_id,
     if (!f_pi) {
         perror("fopen rank iter path");
         csr_free(&csr);
-        return;
+        exit(0);
     }
 
     // Load entries of pi_in (Sections 3.2.3.1.b,c)
@@ -55,7 +55,7 @@ void pr_map(int worker_id,
     FILE *f_partial = fopen(pi_path, "wb");
     if (!f_partial) {
         perror("fopen pi_path");
-        return;
+        exit(0);
     }
 
     fwrite(pi_partial, sizeof(double), n, f_partial);
@@ -68,7 +68,7 @@ void pr_map(int worker_id,
     FILE *f_ld = fopen(ld_path, "wb");
     if (!f_ld) {
         perror("fopen ld_path");
-        return;
+        exit(0);
     }
 
     fwrite(&local_dangling, sizeof(double), 1, f_ld);
@@ -80,4 +80,6 @@ void pr_map(int worker_id,
     // Free allotted memory
     free(pi_in);
     free(pi_partial);
+
+    exit(0);
 }
