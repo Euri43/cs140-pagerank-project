@@ -107,7 +107,7 @@ teardown() {
 
     cd .. || exit 1
 
-    # Restore original files/ directory
+    # Restore original files/directory
     if [ -d "$BACKUP_DIR" ]; then
         verbose_echo "Restoring original files directory"
         rm -rf "$FILES_DIR"
@@ -118,10 +118,11 @@ teardown() {
     print_info "Environment restored"
 }
 
-# Compilation test s
+# Compilation tests
 test_compilation() {
     print_header "TEST SUITE 1: COMPILATION CHECKS"
-    
+
+    # Test 1.1: Check if the source file exists
     print_section "Test 1.1: Source File Existence"
     if [ -f "../multithreaded.c" ]; then
         print_success "multithreaded.c exists"
@@ -130,6 +131,7 @@ test_compilation() {
         return 1
     fi
 
+    # Test 1.2: Compile using standard flags (-Wall -Wextra) with pthread
     print_section "Test 1.2: Compile Standard Flags"
     if gcc -o multithreaded ../multithreaded.c -pthread -Wall -Wextra 2>compile_errors.txt; then
         print_success "Compilation successful (-Wall -Wextra)"
@@ -139,72 +141,80 @@ test_compilation() {
         return 1
     fi
 
+    # Test 1.3: Check for compiler warnings
     print_section "Test 1.3: Compiler Warnings"
-    [ -s compile_errors.txt ] && print_warning "Compilation produced warnings:" && cat compile_errors.txt || print_success "No warnings"
+    if [ -s compile_errors.txt ]; then
+        print_warning "Compilation produced warnings:"
+        cat compile_errors.txt
+    else
+        print_success "No warnings"
+    fi
 
+    # Cleanup temporary compilation output
     rm -f compile_errors.txt
 }
 
-# -----------------------------
-# Example: Updated output filenames
-# Everywhere *_file_links.txt must now be:
 # "STRUCT N file links.txt" for spec compliance
-# -----------------------------
 check_output_file() {
-    # $1 = logical name, $2 = expected line count (optional)
-    file="STRUCT N file links.txt"
-    if [ -f "$file" ]; then
-        print_success "$1 output file exists"
-        if [ -n "$2" ]; then
-            lines=$(wc -l <"$file")
-            if [ "$lines" -eq "$2" ]; then
-                print_success "$1 has $2 lines as expected"
-            else
-                print_fail "$1 expected $2 lines, got $lines"
-            fi
+    local label="$1"
+    local expected_lines="$2"
+    local file="STRUCT N file links.txt"
+
+    if [ ! -f "$file" ]; then
+        print_fail "$label output file not created"
+        return
+    fi
+
+    print_success "$label output file exists"
+
+    if [ -n "$expected_lines" ]; then
+        local lines
+        lines=$(wc -l <"$file")
+        if [ "$lines" -eq "$expected_lines" ]; then
+            print_success "$label has $expected_lines line(s)"
+        else
+            print_fail "$label expected $expected_lines lines, got $lines"
         fi
-    else
-        print_fail "$1 output file not created"
     fi
 }
 
-# -----------------------------
-# Example usage in single-threaded test
-# -----------------------------
+# Single-threaded test
 test_single_threaded() {
-    print_header "TEST SUITE 3: SINGLE-THREADED EXECUTION"
+    print_header "TEST SUITE 2: SINGLE-THREADED EXECUTION"
+
     rm -rf files
     mkdir -p files
     echo "hello world" > files/test.txt
 
-    # Fix: pass structure type explicitly so executable generates file itself
-    if timeout 10 $MULTITHREADED_EXEC 1 "single"; then
-        print_success "Program ran successfully (1 thread)"
+    if timeout 10 "$MULTITHREADED_EXEC" 1; then
+        print_success "Program ran successfully with 1 thread"
         check_output_file "Single-threaded run" 1
     else
         print_fail "Program failed or timed out (1 thread)"
     fi
 }
 
-# -----------------------------
-# Test 6: Files Generator structures updated for spec filenames
-# -----------------------------
+# Generated-structure tests
 test_generated_structures() {
-    print_header "TEST SUITE 6: GENERATED FILE STRUCTURES"
-    [[ $QUICK_MODE -eq 1 ]] && { print_info "Skipping generated structures tests"; return; }
+    print_header "TEST SUITE 3: GENERATED STRUCTURES"
+
+    if [[ $QUICK_MODE -eq 1 ]]; then
+        print_info "Skipping generated structure tests (quick mode)"
+        return
+    fi
 
     for structure in forest connected full random; do
-        print_section "Test 6.$((structure_num++)): $structure structure"
+        print_section "Test 3.$((structure_num++)): $structure structure"
+
         rm -rf files
 
-        # Generate using array safely
         if "${FILES_GENERATOR[@]}" 3 3 3 "$structure" >gen_output.txt 2>&1; then
-            print_success "Generated $structure"
-            
-            if timeout 15 $MULTITHREADED_EXEC 1 "$structure"; then
+            print_success "Generated $structure structure"
+
+            if timeout 15 "$MULTITHREADED_EXEC" 1; then
                 check_output_file "$structure (1 thread)"
             else
-                print_fail "$structure processing failed (1 thread)"
+                print_fail "$structure processing failed"
             fi
         else
             print_fail "Failed to generate $structure structure"
@@ -213,17 +223,15 @@ test_generated_structures() {
     done
 }
 
-# -----------------------------
 # Main execution
-# -----------------------------
 parse_args "$@"
-cleanup
 setup
 test_compilation
 test_single_threaded
 test_generated_structures
 teardown
 
-echo -e "\n=== SUMMARY ==="
+echo
+echo -e "${BOLD}=== SUMMARY ===${NC}"
 echo "Passed: $TEST_PASSED / $TEST_TOTAL"
 echo "Failed: $TEST_FAILED / $TEST_TOTAL"
