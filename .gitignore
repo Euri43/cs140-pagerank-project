@@ -3,9 +3,13 @@ multithreaded
 test_sanity
 SearchEngine
 CSR
+csr_tester
 
 # Ignore generated text files
 *.txt
+
+# Ignore generated bin files
+*.bin
 
 # Ignore backup directories
 files/
