@@ -1,5 +1,6 @@
 #!/bin/bash
 
+# Global flags & counters
 VERBOSE=0
 QUICK_MODE=0
 TEST_PASSED=0
@@ -13,6 +14,7 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 MAGENTA='\033[0;35m'
+CYAN='\033[0;36m'
 BOLD='\033[1m'
 NC='\033[0m'
 
@@ -26,13 +28,39 @@ MULTITHREADED_EXEC="./multithreaded"
 FILES_GENERATOR=(python3 ../files_generator.py)  # safer array invocation
 
 # Print helpers
-print_header() { echo -e "${BOLD}${BLUE}=============================================================================${NC}\n$1\n============================================================================="; }
-print_section() { echo -e "${BOLD}${CYAN}--- $1 ---${NC}"; }
-print_success() { echo -e "${GREEN}✓ PASS${NC}: $1"; ((TEST_PASSED++)); ((TEST_TOTAL++)); }
-print_fail() { echo -e "${RED}✗ FAIL${NC}: $1"; ((TEST_FAILED++)); ((TEST_TOTAL++)); }
-print_warning() { echo -e "${YELLOW}⚠ WARNING${NC}: $1"; }
-print_info() { echo -e "${BLUE}ℹ INFO${NC}: $1"; }
-verbose_echo() { [[ $VERBOSE -eq 1 ]] && echo -e "${MAGENTA}[VERBOSE]${NC} $1"; }
+print_header() {
+    echo -e "${BOLD}${BLUE}=============================================================================${NC}"
+    echo -e "${BOLD}$1${NC}"
+    echo -e "${BOLD}${BLUE}=============================================================================${NC}"
+}
+
+print_section() {
+    echo -e "${BOLD}${CYAN}--- $1 ---${NC}"
+}
+
+print_success() {
+    echo -e "${GREEN}✓ PASS${NC}: $1"
+    ((TEST_PASSED++))
+    ((TEST_TOTAL++))
+}
+
+print_fail() {
+    echo -e "${RED}✗ FAIL${NC}: $1"
+    ((TEST_FAILED++))
+    ((TEST_TOTAL++))
+}
+
+print_warning() {
+    echo -e "${YELLOW}⚠ WARNING${NC}: $1"
+}
+
+print_info() {
+    echo -e "${BLUE}ℹ INFO${NC}: $1"
+}
+
+verbose_echo() {
+    [[ $VERBOSE -eq 1 ]] && echo -e "${MAGENTA}[VERBOSE]${NC} $1"
+}
 
 # Argument parser
 parse_args() {
