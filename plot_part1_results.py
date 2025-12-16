@@ -4,37 +4,43 @@ import matplotlib.pyplot as plt
 
 BASE_DIR = "part-1-outputs"
 STRUCTURES = ["forest", "connected", "full", "random"]
-THREADS = list(range(1, 11))
 
-duration_pattern = re.compile(r"Duration:\s+(\d+)\s+ms")
-
-plt.figure(figsize=(10, 6))
+def extract_time_ms(log_path):
+    with open(log_path, "r") as f:
+        for line in f:
+            if "Duration:" in line:
+                return int(re.findall(r"\d+", line)[0])
+    return None
 
 for struct in STRUCTURES:
+    struct_dir = os.path.join(BASE_DIR, struct)
+
+    threads = []
     times = []
 
-    for t in THREADS:
-        log_file = os.path.join(
-            BASE_DIR, struct, f"log_threads_{t}.txt"
-        )
+    for t in range(1, 11):
+        log_file = os.path.join(struct_dir, f"log_threads_{t}.txt")
+        if not os.path.exists(log_file):
+            continue
 
-        with open(log_file, "r") as f:
-            content = f.read()
+        time_ms = extract_time_ms(log_file)
+        if time_ms is not None:
+            threads.append(t)
+            times.append(time_ms)
 
-        match = duration_pattern.search(content)
-        if match:
-            times.append(int(match.group(1)))
-        else:
-            times.append(None)
+    if not times:
+        print(f"[WARNING] No timing data for {struct}")
+        continue
 
-    plt.plot(THREADS, times, marker="o", label=struct)
+    plt.figure()
+    plt.plot(threads, times, marker='o')
+    plt.xlabel("Number of Threads")
+    plt.ylabel("Execution Time (ms)")
+    plt.title(f"Runtime vs Threads ({struct})")
+    plt.grid(True)
 
-plt.xlabel("Number of Threads")
-plt.ylabel("Execution Time (ms)")
-plt.title("Parallelized Grep Runtime vs Thread Count")
-plt.legend()
-plt.grid(True)
+    out_file = os.path.join(BASE_DIR, f"{struct}_runtime.png")
+    plt.savefig(out_file)
+    plt.close()
 
-plt.tight_layout()
-plt.savefig("part1_runtime_comparison.png")
-plt.show()
+    print(f"[OK] Saved {out_file}")
