@@ -216,6 +216,8 @@ class FilesGenerator:
         if self.dir_structure == 'forest':
             self.generate_forest_structure()
         elif self.dir_structure == 'connected':
+            if len(self.all_files) <= 1:
+                return
             self.generate_connected_structure()
         elif self.dir_structure == 'full':
             self.generate_full_structure()
@@ -238,18 +240,19 @@ class FilesGenerator:
 
 
 def validate_arguments(max_files, max_dirs, max_depth, dir_structure):  # Edited for MAX ranges to include 0
-    """Validate command-line arguments."""
-    if not (0 <= max_files <= 10):  
-        print("ERROR: MAX_FILES must be between 0 and 10")
+    # Validate arguments (per clarifications)
+    if not (1 <= max_files <= 10):
+        print("ERROR: MAX_FILES must be between 1 and 10")
         return False
-    
-    if not (0 <= max_dirs <= 10):
-        print("ERROR: MAX_DIRS must be between 0 and 10")
+
+    if not (1 <= max_dirs <= 10):
+        print("ERROR: MAX_DIRS must be between 1 and 10")
         return False
-    
-    if not (0 <= max_depth <= 10):
-        print("ERROR: MAX_DEPTH must be between 0 and 10")
+
+    if not (1 <= max_depth <= 10):
+        print("ERROR: MAX_DEPTH must be between 1 and 10")
         return False
+
     
     valid_structures = ['forest', 'connected', 'full', 'random']
     if dir_structure not in valid_structures:
