@@ -69,61 +69,56 @@ parse_args() {
             --verbose) VERBOSE=1 ;;
             --quick) QUICK_MODE=1 ;;
             --help)
-                print_header "Help - Sanity Check Script"
+                print_header "Sanity Check Script Help"
                 echo "Usage: ./sanity_check.sh [OPTIONS]"
+                echo
                 echo "Options:"
-                echo "  --verbose         Enable verbose output"
-                echo "  --quick           Run only essential tests"
-                echo "  --help            Show this help message"
+                echo "  --verbose   Enable verbose output"
+                echo "  --quick     Skip expensive tests"
+                echo "  --help      Show this help message"
                 exit 0 ;;
-            *) echo "Unknown option: $1"; exit 1 ;;
+            *)
+                echo "Unknown option: $1"
+                exit 1 ;;
         esac
         shift
     done
 }
 
-# -----------------------------
-# Cleanup function
-# -----------------------------
-cleanup() {
-    verbose_echo "Cleaning up test artifacts..."
-    rm -rf "$TEST_DIR" 2>/dev/null
-    rm -f "STRUCT N file links.txt" 2>/dev/null   # must be in quotes due to spaces
-    rm -f core.* 2>/dev/null
-}
-
-# -----------------------------
-# Setup/Teardown
-# -----------------------------
+# Setup & teardown
 setup() {
     print_section "Setting Up Test Environment"
+
     mkdir -p "$TEST_DIR"
     cd "$TEST_DIR" || exit 1
 
-    # Backup original files directory if exists
+    # Backup existing files/ directory (if any)
     if [ -d "../$FILES_DIR" ]; then
-        verbose_echo "Backing up existing files directory..."
+        verbose_echo "Backing up existing files directory"
+        rm -rf "../$BACKUP_DIR"
         cp -r "../$FILES_DIR" "../$BACKUP_DIR"
     fi
+
     print_info "Test environment ready"
 }
 
 teardown() {
     print_section "Tearing Down Test Environment"
-    cd ..
-    # Restore backup if exists
+
+    cd .. || exit 1
+
+    # Restore original files/ directory
     if [ -d "$BACKUP_DIR" ]; then
-        verbose_echo "Restoring original files directory..."
+        verbose_echo "Restoring original files directory"
         rm -rf "$FILES_DIR"
         mv "$BACKUP_DIR" "$FILES_DIR"
     fi
+
     rm -rf "$TEST_DIR"
     print_info "Environment restored"
 }
 
-# -----------------------------
-# Compilation test (updated for Project 2)
-# -----------------------------
+# Compilation test s
 test_compilation() {
     print_header "TEST SUITE 1: COMPILATION CHECKS"
     
