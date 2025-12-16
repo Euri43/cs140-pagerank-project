@@ -16,7 +16,6 @@ class FileInfo:
 
 class FilesGenerator:
     """Generates file structures for testing."""
-    
     def __init__(self, max_files, max_dirs, max_depth, dir_structure):
         self.max_files = max_files
         self.max_dirs = max_dirs
@@ -259,9 +258,7 @@ def validate_arguments(max_files, max_dirs, max_depth, dir_structure):  # Edited
     
     return True
 
-
 def main():
-    """Main function."""
     # Check arguments
     if len(sys.argv) != 5:
         print("Usage: python3 files_generator.py <MAX_FILES> <MAX_DIRS> <MAX_DEPTH> <DIR_STRUCTURE>")
