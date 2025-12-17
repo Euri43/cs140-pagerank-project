@@ -25,10 +25,11 @@ int main(int argc, char **argv) {
 
     // Debug #1
     if (DEBUG) {
+        printf("DEBUG MODE: ON\n");
         printf(".txt File: %s\n", txt_link);
         printf("NPROC: %d\n", NPROC);
         printf("MAX_ITERS: %d\n", MAX_ITERS);
-        printf("alpha: %f\n", alpha);
+        printf("Alpha: %f\n", alpha);
     }
 
     // User command variables
@@ -39,6 +40,10 @@ int main(int argc, char **argv) {
     char *file = NULL;
     size_t len_file = 0;
     int csr = 0;
+
+    // File paths
+    char *csrp = "files/graph.csr";
+    char *ndsp = "files/nodes.txt";
 
     while (1) {
         // Accept command from user
@@ -68,13 +73,37 @@ int main(int argc, char **argv) {
                 printf("CSR input file: %s\n", file);
             }
 
-            // TODO: CSR on file
+            // Run CSR
+            char runner[1024];
+            snprintf(runner, sizeof(runner), "./CSR \"%s\" \"%s\" \"%s\"", 
+                     file, csrp, ndsp);
 
-            // CSR is available from PAGERANK SETUP
-            csr = 1;
+            // Determine if CSR creation was successful
+            if (system(runner) == 0 && access(csrp, F_OK) == 0) {
+                printf("CSR was created.\n");
+                csr = 1;
+            } else {
+                printf("Error: CSR creation unsuccessful.\n");
+                csr = 0;
+            }
+        }
+
+        // cmd: PAGERANK RUN, perform PageRank on CSR
+        else if (strcmp(cmd, "PAGERANK RUN") == 0) {
+            if (!csr) {
+                printf("Error: CSR unavailable. Run PAGERANK SETUP first.\n");
+                continue;
+            }
+
+            // Run PageRank
+            char runner[1024];
+            snprintf(runner, sizeof(runner), "./PageRank \"%s\" %d %d %f", 
+                     csrp, NPROC, MAX_ITERS, alpha);
+            system(runner);
         }
     }
 
     free(cmd);
+    free(file);
     return 0;
 }
