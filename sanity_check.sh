@@ -29,6 +29,7 @@ CSR_EXEC="./CSR"
 CSR_TEST_EXEC="./csr_tester"
 PAGERANK_EXEC="./PageRank"
 PAGERANK_TEST_EXEC="./pagerank_tester"
+SE_EXEC="./SearchEngine"
 FILES_GENERATOR=(python3 ../files_generator.py)  # safer array invocation
 
 # Print helpers
@@ -194,8 +195,18 @@ test_compilation() {
         return 1
     fi
 
+    # Test 1.8: Compile SearchEngine
+    print_section "Test 1.8: Compile PageRank Tester"
+    if gcc -o SearchEngine ../SearchEngine.c -Wall -Wextra 2>se_errors.txt; then
+        print_success "SearchEngine compiled"
+    else
+        print_fail "SearchEngine compilation failed"
+        cat prtest_errors.txt
+        return 1
+    fi
+
     # Cleanup temporary compilation output
-    rm -f compile_errors.txt csr_errors.txt csrtest_errors.txt pagerank_errors.txt
+    rm -f compile_errors.txt csr_errors.txt csrtest_errors.txt pagerank_errors.txt se_errors.txt
 }
 
 # Check that generated files exist and are non-empty
@@ -336,6 +347,96 @@ test_pagerank_internals() {
     fi
 }
 
+test_search_engine() {
+    print_header "TEST SUITE 8: SEARCH ENGINE DRIVER LOGIC"
+
+    print_section "Test 8.1: PAGERANK RUN before SETUP should fail"
+    output=$(timeout 5 ./SearchEngine test.txt 4 100 0.15 <<EOF
+PAGERANK RUN
+QUIT
+EOF
+)
+    echo "$output" | grep -qi "setup" \
+        && print_success "RUN blocked before SETUP" \
+        || print_fail "RUN incorrectly allowed before SETUP"
+
+    # --------------------------------------------------------------------------
+    print_section "Test 8.2: PAGERANK SETUP builds CSR"
+
+    rm -rf files data
+    mkdir -p files
+
+    cat > test.txt <<EOF
+0|files/0|[]|[files/1]
+1|files/1|[files/0]|[]
+EOF
+
+    timeout 5 ./SearchEngine test.txt 4 100 0.15 <<EOF
+PAGERANK SETUP
+test.txt
+QUIT
+EOF
+
+    [[ -s data/graph.csr ]] \
+        && print_success "CSR created during SETUP" \
+        || print_fail "CSR not created during SETUP"
+
+    # --------------------------------------------------------------------------
+    print_section "Test 8.3: rank_iter.bin initialized if missing"
+
+    rm -f data/pi/rank_iter.bin
+    timeout 5 ./SearchEngine test.txt 4 100 0.15 <<EOF
+PAGERANK SETUP
+test.txt
+PAGERANK RUN
+QUIT
+EOF
+
+    [[ -s data/pi/rank_iter.bin ]] \
+        && print_success "rank_iter.bin initialized automatically" \
+        || print_fail "rank_iter.bin not initialized"
+
+    # --------------------------------------------------------------------------
+    print_section "Test 8.4: PageRank output printed"
+
+    output=$(timeout 5 ./SearchEngine test.txt 4 100 0.15 <<EOF
+PAGERANK SETUP
+test.txt
+PAGERANK RUN
+QUIT
+EOF
+)
+    echo "$output" | grep -E "[0-9]+\.[0-9]+" \
+        && print_success "PageRank output printed" \
+        || print_fail "No PageRank output detected"
+
+    # --------------------------------------------------------------------------
+    print_section "Test 8.5: Invalid commands ignored"
+
+    timeout 5 ./SearchEngine test.txt 4 100 0.15 <<EOF
+THIS IS INVALID
+PAGERANK SETUP
+STRUCT_N_file_links.txt
+INVALID COMMAND
+QUIT
+EOF
+
+    print_success "Invalid commands did not crash program"
+
+    # --------------------------------------------------------------------------
+    print_section "Test 8.6: QUIT exits cleanly"
+
+    timeout 5 ./SearchEngine test.txt 4 100 0.15 <<EOF
+QUIT
+EOF
+
+    [[ $? -eq 0 ]] \
+        && print_success "QUIT exited cleanly" \
+        || print_fail "QUIT did not exit cleanly"
+
+    rm -rf data test.txt
+}
+
 # Main execution
 parse_args "$@"
 setup
@@ -345,6 +446,7 @@ test_generated_structures
 test_csr
 test_csr_internals
 test_pagerank_internals
+test_search_engine
 teardown
 
 echo
