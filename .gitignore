@@ -24,4 +24,5 @@ files/**
 .DS_Store
 
 # Ignore scripts for plot
-plot_part1_results.py
+part-1-outputs/plots_part1.py
+plots_part1.py
