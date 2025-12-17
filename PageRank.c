@@ -83,3 +83,81 @@ void pr_map(int worker_id,
 
     exit(0);
 }
+
+void pr_reduce(int reducer_id,
+               int NPROC,
+               int iter_k,
+               int32_t n_total,
+               double alpha,
+               const char *tmp_dir,
+               const char *rank_out_dir)
+{
+    // Determine the interval [start_idx, end_idx) (Section 3.2.3.2.a)
+    int32_t start = (reducer_id * n_total) / NPROC;
+    int32_t end   = ((reducer_id + 1) * n_total) / NPROC;
+    int32_t L     = end - start;
+
+    // Allocate and initialize link_sum array (Section 3.2.3.2.b)
+    double *link_sum = calloc(L, sizeof(double));
+    if (!link_sum) {exit(1);}
+
+    // Initialize total_dangling (Section 3.2.3.2.c)
+    double total_dangling = 0.0;
+
+    // (Section 3.2.3.2.d)
+    for (int W = 0; W < NPROC; W++) {
+        char path[512];
+
+        // Open corresponding intermediate file (Section 3.2.3.2.d.i)
+        snprintf(path, sizeof(path),"%s/map_%d_%d.bin", tmp_dir, iter_k, W);
+        FILE *f = fopen(path, "rb");
+        if (!f) {exit(1);}
+        double *pi_partial = malloc(n_total * sizeof(double));
+        // reads its full pi_partial
+        fread(pi_partial, sizeof(double), n_total, f);
+
+        // Close map partial file (Section 3.2.3.2.d.iii)
+        fclose(f);  
+
+        // Accumulate partial PageRank values for local slice (Section 3.2.3.2.d.ii)
+        for (int32_t j = start; j < end; j++) {
+            link_sum[j - start] += pi_partial[j];
+        }
+        free(pi_partial);
+
+        // Open map worker dangling mass file (Section 3.2.3.2.d.iv)
+        snprintf(path, sizeof(path), "%s/map_%d_%d_dangling.bin", tmp_dir, iter_k, W);
+        f = fopen(path, "rb");
+        if (!f) {exit(1);}
+        double d = 0.0;
+        fread(&d, sizeof(double), 1, f);
+        fclose(f);
+
+        // add to the total dangling (Section 3.2.3.2.d.iv)
+        total_dangling += d;
+    }
+
+    // Compute random jump and dangling parts (Section 3.2.3.2.f)
+    double random_part   = alpha / n_total;
+    double dangling_part = (1.0 - alpha) * total_dangling / n_total;
+
+    // Open output file for reducer worker (Section 3.2.3.2.g)
+    char out_path[512];
+    snprintf(out_path, sizeof(out_path), "%s/rank_iter_%d_%d.bin", rank_out_dir, iter_k + 1, reducer_id);
+
+    FILE *out = fopen(out_path, "wb");
+    if (!out) {exit(1);}
+
+    // Compute and write final PageRank values for this slice (Section 3.2.3.2.h)
+    for (int32_t t = 0; t < L; t++) {
+        double val = random_part + dangling_part + (1.0 - alpha) * link_sum[t];
+        fwrite(&val, sizeof(double), 1, out);
+    }
+
+    // Close output file  (Section 3.2.3.2.i)
+    fclose(out);
+    free(link_sum);
+    exit(0);
+}
+
+
