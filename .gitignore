@@ -21,3 +21,6 @@ files/**
 *.log
 *.swp
 .DS_Store
+
+# Ignore scripts for plot
+plot_part1_results.py
