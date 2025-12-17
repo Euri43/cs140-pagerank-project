@@ -29,3 +29,4 @@ data/**
 part-1-outputs/plots_part1.py
 plots_part1.py
 part-1-outputs/all_structures_runtime.png
+plot_part1_results.py
