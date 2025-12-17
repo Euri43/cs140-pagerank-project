@@ -22,10 +22,6 @@
 static int tests_passed = 0;
 static int tests_failed = 0;
 
-#define main original_main
-#include "CSR.c"
-#undef main
-
 /* ============================================================================
  * Test helpers
  * ============================================================================
