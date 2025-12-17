@@ -4,6 +4,7 @@ test_sanity
 SearchEngine
 CSR
 csr_tester
+PageRank
 
 # Ignore generated text files
 TEST_*_*_file_links.txt
