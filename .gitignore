@@ -17,6 +17,7 @@ TEST_*_file_links.txt
 
 # Ignore backup directories
 files/**
+data/**
 
 # Ignore other temporary or system files
 *.o
