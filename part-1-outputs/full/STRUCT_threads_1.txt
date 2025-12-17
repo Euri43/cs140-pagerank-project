@@ -1,0 +1,2 @@
+files/dir_000/dir_002/file_001.hyj|file_001.hyj|[]|[]
+files/dir_000/dir_001/file_000.igs|file_000.igs|[]|[]

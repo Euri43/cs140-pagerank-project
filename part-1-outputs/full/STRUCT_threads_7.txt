@@ -1,0 +1,3 @@
+files/file_002.xpi|file_002.xpi|[]|[]
+files/file_000.cgb|file_000.cgb|[]|[]
+files/file_001.htr|file_001.htr|[]|[]

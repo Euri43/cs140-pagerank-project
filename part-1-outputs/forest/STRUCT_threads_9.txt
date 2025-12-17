@@ -1,0 +1,5 @@
+files/dir_000/file_003.ttp|file_003.ttp|[]|[]
+files/dir_000/dir_001/file_004.qxp|file_004.qxp|[]|[]
+files/dir_000/file_002.xni|file_002.xni|[]|[]
+files/file_001.vsj|file_001.vsj|[]|[]
+files/file_000.rcn|file_000.rcn|[]|[]

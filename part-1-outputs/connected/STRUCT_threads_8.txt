@@ -1,0 +1,6 @@
+files/dir_000/file_002.zvf|file_002.zvf|[]|[]
+files/dir_000/file_000.cpi|file_000.cpi|[]|[]
+files/dir_000/file_001.rqo|file_001.rqo|[]|[]
+files/dir_001/dir_002/file_005.ywk|file_005.ywk|[]|[]
+files/dir_001/dir_002/file_004.nog|file_004.nog|[]|[]
+files/dir_001/file_003.rvf|file_003.rvf|[]|[]

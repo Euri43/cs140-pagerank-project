@@ -1,16 +1,31 @@
 # Ignore compiled binaries
 multithreaded
 test_sanity
+SearchEngine
+CSR
+csr_tester
+PageRank
+pagerank_tester
 
 # Ignore generated text files
-*.txt
+TEST_*_*_file_links.txt
+part-1-outputs/TEST_*_file_links.txt
+TEST_*_file_links.txt
+
+# Ignore generated bin files
+*.bin
 
 # Ignore backup directories
-files/
-files_backup/
+files/**
+data/**
 
 # Ignore other temporary or system files
 *.o
 *.log
 *.swp
 .DS_Store
+
+# Ignore scripts for plot and other miscellaneous files
+part-1-outputs/plots_part1.py
+plots_part1.py
+part-1-outputs/all_structures_runtime.png

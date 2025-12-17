@@ -1,0 +1,2 @@
+files/file_000.pma|file_000.pma|[]|[]
+files/file_001.bnb|file_001.bnb|[]|[]

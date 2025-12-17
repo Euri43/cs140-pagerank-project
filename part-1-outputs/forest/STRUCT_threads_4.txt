@@ -1,0 +1,6 @@
+files/file_000.oxq|file_000.oxq|[]|[]
+files/dir_000/dir_002/file_005.exo|file_005.exo|[]|[]
+files/dir_000/dir_002/file_004.djq|file_004.djq|[]|[]
+files/dir_000/dir_002/file_003.azu|file_003.azu|[]|[]
+files/dir_000/dir_001/file_002.kcc|file_002.kcc|[]|[]
+files/file_001.nfv|file_001.nfv|[]|[]

@@ -1,0 +1,5 @@
+[0] T-1 START file_003.lrh
+[3] T-1 START file_001.zoe
+[1] T-1 START file_000.iyj
+[2] T-1 START file_002.gpv
+Duration: 13 ms

@@ -1,0 +1,6 @@
+files/file_000.rrl|file_000.rrl|[]|[]
+files/dir_000/file_003.bay|file_003.bay|[]|[]
+files/dir_000/file_004.yev|file_004.yev|[]|[]
+files/dir_000/file_005.kfu|file_005.kfu|[]|[]
+files/file_001.fnk|file_001.fnk|[]|[]
+files/file_002.ivg|file_002.ivg|[]|[]
