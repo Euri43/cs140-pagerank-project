@@ -1,4 +1,5 @@
 #include "csr.h"
+#include <sys/wait.h>
 
 void pr_map(int worker_id,
             int NPROC,
@@ -90,8 +91,7 @@ void pr_reduce(int reducer_id,
                int32_t n_total,
                double alpha,
                const char *tmp_dir,
-               const char *rank_out_dir)
-{
+               const char *rank_out_dir) {
     // Determine the interval [start_idx, end_idx) (Section 3.2.3.2.a)
     int32_t start = (reducer_id * n_total) / NPROC;
     int32_t end   = ((reducer_id + 1) * n_total) / NPROC;
@@ -160,6 +160,63 @@ void pr_reduce(int reducer_id,
     exit(0);
 }
 
+void pr_master(const char *csr_path,
+               int NPROC,
+               int num_iters,
+               double alpha,
+               const char *tmp_dir,
+               const char *rank_out_dir) {
+    // get total number of files 
+    FILE *f = fopen(csr_path, "rb");
+    if (!f) {exit(1);}
+    int32_t n_total;
+    fread(&n_total, sizeof(int32_t), 1, f);
+    fclose(f);
+    char final_path[512];
+    snprintf(final_path, sizeof(final_path), "%s/rank_iter.bin", rank_out_dir);
+    for (int iter = 0; iter < num_iters; iter++) {
+        // pr_map
+        for (int w = 0; w < NPROC; w++) {
+            pid_t pid = fork();
+            if (pid == 0) {
+                pr_map(w, NPROC, iter, csr_path, final_path, tmp_dir); 
+            }
+        }
+        // Wait for all map workers
+        for (int w = 0; w < NPROC; w++) {
+            wait(NULL);
+        }
+
+        // pr_reduce
+        for (int r = 0; r < NPROC; r++) {
+            pid_t pid = fork();
+            if (pid == 0) {
+                pr_reduce(r, NPROC, iter, n_total, alpha, tmp_dir, rank_out_dir);
+            }
+        }
+
+        // Wait for all reduce workers 
+        for (int rw = 0; rw < NPROC; rw++) {
+            wait(NULL);
+        }
+
+        FILE *final = fopen(final_path, "wb");
+        if (!final) {exit(1);}
+        for (int rid = 0; rid < NPROC; rid++) {
+            char part_file[512];
+            snprintf(part_file, sizeof(part_file), "%s/rank_iter_%d_%d.bin", rank_out_dir, iter + 1, rid);
+            FILE *part = fopen(part_file, "rb");
+            if (!part) {exit(1);}
+            double val;
+            while (fread(&val, sizeof(double), 1, part) == 1) {
+                fwrite(&val, sizeof(double), 1, final);
+            }
+            fclose(part);
+        }
+        fclose(final);
+    }
+}
+
 #ifndef PAGERANK_LIBRARY
 int main(int argc, char **argv) {
     if (argc < 2) {
@@ -168,7 +225,7 @@ int main(int argc, char **argv) {
 
     // Command: ./pagerank map <nproc> <iter> <csr> <pi_in> <tmp>
     if (strcmp(argv[1], "map") == 0) {
-        if (argc < 7) { fprintf(stderr, "Missing arguments for map\n"); return 1; }
+        if (argc < 7) {fprintf(stderr, "Missing arguments for map\n"); return 1;}
         
         int nproc = atoi(argv[2]);
         int iter_k = atoi(argv[3]);
@@ -184,7 +241,7 @@ int main(int argc, char **argv) {
 
     // Command: ./pagerank reduce <nproc> <iter> <n> <alpha> <tmp> <out_dir>
     if (strcmp(argv[1], "reduce") == 0) {
-        if (argc < 8) { fprintf(stderr, "Missing arguments for reduce\n"); return 1; }
+        if (argc < 8) {fprintf(stderr, "Missing arguments for reduce\n"); return 1;}
 
         int nproc = atoi(argv[2]);
         int iter_k = atoi(argv[3]);
@@ -194,6 +251,21 @@ int main(int argc, char **argv) {
         char *rank_out_dir = argv[7];
 
         pr_reduce(0, nproc, iter_k, n_total, alpha, tmp_dir, rank_out_dir);
+        return 0;
+    }
+
+    // Command: ./pagerank run <csr> <nproc> <iters> <alpha> <tmp> <rank_out_dir>
+    if (strcmp(argv[1], "run") == 0) {
+        if (argc < 8) {fprintf(stderr, "Missing arguments for run\n"); return 1;}
+
+        char *csr_path = argv[2];
+        int nproc = atoi(argv[3]);
+        int max_iters = atoi(argv[4]);
+        double alpha = atof(argv[5]);
+        char *tmp_dir = argv[6];
+        char *rank_out_dir = argv[7];
+
+        pr_master(csr_path, nproc, max_iters, alpha, tmp_dir, rank_out_dir);
         return 0;
     }
 
