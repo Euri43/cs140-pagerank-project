@@ -5,6 +5,7 @@ SearchEngine
 CSR
 csr_tester
 PageRank
+pagerank_tester
 
 # Ignore generated text files
 TEST_*_*_file_links.txt
