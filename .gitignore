@@ -25,6 +25,7 @@ data/**
 *.swp
 .DS_Store
 
-# Ignore scripts for plot
+# Ignore scripts for plot and other miscellaneous files
 part-1-outputs/plots_part1.py
 plots_part1.py
+part-1-outputs/all_structures_runtime.png
