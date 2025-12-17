@@ -7,6 +7,7 @@ csr_tester
 
 # Ignore generated text files
 *.txt
+TEST_*_file_links.txt
 
 # Ignore generated bin files
 *.bin
