@@ -160,4 +160,44 @@ void pr_reduce(int reducer_id,
     exit(0);
 }
 
+#ifndef PAGERANK_LIBRARY
+int main(int argc, char **argv) {
+    if (argc < 2) {
+        return 1;
+    }
 
+    // Command: ./pagerank map <nproc> <iter> <csr> <pi_in> <tmp>
+    if (strcmp(argv[1], "map") == 0) {
+        if (argc < 7) { fprintf(stderr, "Missing arguments for map\n"); return 1; }
+        
+        int nproc = atoi(argv[2]);
+        int iter_k = atoi(argv[3]);
+        char *csr_path = argv[4];
+        char *rank_iter_path = argv[5];
+        char *tmp_dir = argv[6];
+
+        for (int w = 0; w < nproc; w++) {
+            pr_map(w, nproc, iter_k, csr_path, rank_iter_path, tmp_dir);
+        }
+        return 0;
+    }
+
+    // Command: ./pagerank reduce <nproc> <iter> <n> <alpha> <tmp> <out_dir>
+    if (strcmp(argv[1], "reduce") == 0) {
+        if (argc < 8) { fprintf(stderr, "Missing arguments for reduce\n"); return 1; }
+
+        int nproc = atoi(argv[2]);
+        int iter_k = atoi(argv[3]);
+        int n_total = atoi(argv[4]);
+        double alpha = atof(argv[5]);
+        char *tmp_dir = argv[6];
+        char *rank_out_dir = argv[7];
+
+        pr_reduce(0, nproc, iter_k, n_total, alpha, tmp_dir, rank_out_dir);
+        return 0;
+    }
+
+    fprintf(stderr, "Unknown command: %s\n", argv[1]);
+    return 1;
+}
+#endif
