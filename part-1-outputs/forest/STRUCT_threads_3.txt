@@ -1,0 +1,8 @@
+files/file_002.phv|file_002.phv|[]|[]
+files/dir_000/file_004.phw|file_004.phw|[]|[]
+files/dir_000/file_003.brs|file_003.brs|[]|[]
+files/dir_000/file_005.wry|file_005.wry|[]|[]
+files/dir_000/dir_001/file_006.kgu|file_006.kgu|[]|[]
+files/dir_000/dir_001/file_007.mvg|file_007.mvg|[]|[]
+files/file_001.tmj|file_001.tmj|[]|[]
+files/file_000.omq|file_000.omq|[]|[]

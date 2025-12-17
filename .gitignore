@@ -6,15 +6,14 @@ CSR
 csr_tester
 
 # Ignore generated text files
-*.txt
-TEST_*_file_links.txt
+TEST_*_*_file_links.txt
+part-1-outputs/TEST_*_file_links.txt
 
 # Ignore generated bin files
 *.bin
 
 # Ignore backup directories
-files/
-files_backup/
+files/**
 
 # Ignore other temporary or system files
 *.o

@@ -1,0 +1,6 @@
+files/file_000.ada|file_000.ada|[]|[]
+files/file_001.qsg|file_001.qsg|[]|[]
+files/dir_001/dir_004/file_005.xdk|file_005.xdk|[]|[]
+files/dir_001/dir_004/file_004.hfq|file_004.hfq|[]|[]
+files/dir_001/file_003.gyp|file_003.gyp|[]|[]
+files/file_002.uxa|file_002.uxa|[]|[]

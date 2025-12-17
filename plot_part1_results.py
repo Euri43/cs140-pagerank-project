@@ -6,6 +6,14 @@ BASE_DIR = "part-1-outputs"
 STRUCTURES = ["forest", "connected", "full", "random"]
 THREAD_RANGE = range(1, 11)  # Threads 1 to 10
 
+# Consistent colors per structure
+STRUCT_COLORS = {
+    "forest": "tab:blue",
+    "connected": "tab:orange",
+    "full": "tab:green",
+    "random": "tab:red",
+}
+
 def extract_time_ms(log_path):
     """Extract duration in milliseconds from a log file."""
     with open(log_path, "r") as f:
@@ -42,9 +50,15 @@ for struct in STRUCTURES:
     threads, times = zip(*sorted(zip(threads, times)))
     all_data[struct] = (threads, times)
 
-    # Individual plot
+    # Individual plot (use consistent color)
     plt.figure()
-    plt.plot(threads, times, marker='o', color='tab:blue')
+    plt.plot(
+        threads,
+        times,
+        marker="o",
+        color=STRUCT_COLORS[struct],
+        label=struct,
+    )
     plt.xlabel("Number of Threads")
     plt.ylabel("Execution Time (ms)")
     plt.title(f"Runtime vs Threads ({struct})")
@@ -57,11 +71,16 @@ for struct in STRUCTURES:
 
 # Combined plot
 plt.figure()
-colors = ["tab:blue", "tab:orange", "tab:green", "tab:red"]
-for idx, struct in enumerate(STRUCTURES):
+for struct in STRUCTURES:
     if struct in all_data:
         threads, times = all_data[struct]
-        plt.plot(threads, times, marker='o', label=struct, color=colors[idx])
+        plt.plot(
+            threads,
+            times,
+            marker="o",
+            label=struct,
+            color=STRUCT_COLORS[struct],
+        )
 
 plt.xlabel("Number of Threads")
 plt.ylabel("Execution Time (ms)")

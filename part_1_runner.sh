@@ -2,10 +2,10 @@
 set -e
 
 # Configuration
-MAX_FILES=10
-MAX_DIRS=5
+MAX_FILES=7
+MAX_DIRS=6
 MAX_DEPTH=5
-SEED=123456789  # Fixed seed for reproducibility
+SEED=1402516767  # Fixed seed for reproducibility
 
 NUM_THREADS_START=1
 NUM_THREADS_END=10

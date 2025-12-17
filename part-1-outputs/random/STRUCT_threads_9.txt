@@ -1,0 +1,4 @@
+files/file_000.clf|file_000.clf|[]|[]
+files/file_001.njm|file_001.njm|[]|[]
+files/dir_000/dir_001/file_002.fhg|file_002.fhg|[]|[]
+files/dir_000/dir_001/file_003.eho|file_003.eho|[]|[]
