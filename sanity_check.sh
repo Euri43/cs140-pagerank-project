@@ -27,6 +27,8 @@ BACKUP_DIR="files_backup"
 MULTITHREADED_EXEC="./multithreaded"
 CSR_EXEC="./CSR"
 CSR_TEST_EXEC="./csr_tester"
+PAGERANK_EXEC="./PageRank"
+PAGERANK_TEST_EXEC="./pagerank_tester"
 FILES_GENERATOR=(python3 ../files_generator.py)  # safer array invocation
 
 # Print helpers
@@ -164,7 +166,7 @@ test_compilation() {
 
     # Test 1.5: Compile CSR Tester
     print_section "Test 1.5: Compile CSR Tester"
-    if gcc -o csr_tester ../csr_tester.c -Wall -Wextra 2>csrtest_errors.txt; then
+    if gcc -o csr_tester ../csr_tester.c ../CSR.c -Wall -Wextra -DCSR_LIBRARY 2>csrtest_errors.txt; then
         print_success "CSR tester compiled"
     else
         print_fail "CSR tester compilation failed"
@@ -172,8 +174,28 @@ test_compilation() {
         return 1
     fi
 
+    # Test 1.6: Compile PageRank
+    print_section "Test 1.6: Compile PageRank"
+    if gcc -o PageRank ../PageRank.c ../CSR.c -Wall -Wextra -lm -DCSR_LIBRARY 2>pagerank_errors.txt; then
+        print_success "PageRank compiled"
+    else
+        print_fail "PageRank compilation failed"
+        cat pagerank_errors.txt
+        return 1
+    fi
+
+    # Test 1.7: Compile PageRank Tester
+    print_section "Test 1.7: Compile PageRank Tester"
+    if gcc -o pagerank_tester ../pagerank_tester.c ../PageRank.c ../CSR.c -Wall -Wextra -lm -DPAGERANK_LIBRARY -DCSR_LIBRARY 2>prtest_errors.txt; then
+        print_success "PageRank Tester compiled"
+    else
+        print_fail "PageRank Tester compilation failed"
+        cat prtest_errors.txt
+        return 1
+    fi
+
     # Cleanup temporary compilation output
-    rm -f compile_errors.txt csr_errors.txt csrtest_errors.txt
+    rm -f compile_errors.txt csr_errors.txt csrtest_errors.txt pagerank_errors.txt
 }
 
 # Check that generated files exist and are non-empty
@@ -297,6 +319,23 @@ test_csr_internals() {
     fi
 }
 
+test_pagerank_internals() {
+    print_header "TEST SUITE 7: PAGERANK INTERNAL UNIT TESTS"
+
+    print_section "Test 7.1: Compiling PageRank Testing File"
+    
+    if [ ! -f "$PAGERANK_TEST_EXEC" ]; then
+        print_fail "Failed to compile pagerank_tester"
+        return
+    fi
+
+    if timeout 10 "$PAGERANK_TEST_EXEC"; then
+        print_success "PageRank internal unit tests passed"
+    else
+        print_fail "PageRank internal unit tests failed"
+    fi
+}
+
 # Main execution
 parse_args "$@"
 setup
@@ -305,6 +344,7 @@ test_single_threaded
 test_generated_structures
 test_csr
 test_csr_internals
+test_pagerank_internals
 teardown
 
 echo
