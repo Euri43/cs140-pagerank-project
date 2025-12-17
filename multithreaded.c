@@ -164,6 +164,7 @@ void* thread_main(void *arg) {
     while ((fl = fq_dequeue(&tq)) != NULL) {
         // Required Output per Section 3.1.4
         printf("[%ld] T-1 START %s\n", tid, fl->name);
+        fflush(stdout);
         compute_outlinks(fl);
         // Note: Section 3.1.4 technically requires grep for inlinks here too
     }
@@ -254,7 +255,7 @@ int main(int argc, char **argv) {
             }
         }
     }
-    
+
     char out_name[512];
     snprintf(out_name, sizeof(out_name), "%s_%d_file_links.txt", structure, num_threads);
     
