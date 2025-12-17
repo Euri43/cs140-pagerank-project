@@ -42,8 +42,9 @@ int main(int argc, char **argv) {
     int csr = 0;
 
     // File paths
-    char *csrp = "files/graph.csr";
-    char *ndsp = "files/nodes.txt";
+    char *csrp = "data/graph.csr";
+    char *ndsp = "data/nodes.txt";
+    system("mkdir -p data");
 
     while (1) {
         // Accept command from user
