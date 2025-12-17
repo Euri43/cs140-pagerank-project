@@ -1,6 +1,4 @@
 #include "csr.h"
-
-
 // helper: filename -> node id
 static int get_f_id(char **file_names, int n, const char *name) {
     for (int i = 0; i < n; i++) {
@@ -133,7 +131,7 @@ int csr_build_from_struct(const char *struct_path,
 
             // builds the col_idx
             for (char *name = strtok(tmp_copy, ","); name; name = strtok(NULL, ",")) {
-                while (*name == ' ') name++;
+                while (*name == ' ') {name++;}
                 int id = get_f_id(file_names, n, name);
                 if (id >= 0) {col_idx[start++] = id;}
             }
@@ -377,7 +375,6 @@ int main(int argc, char **argv) {
         fprintf(stderr, "Error: Failed to build CSR from %s\n", struct_path);
         return 1;
     }
-
     return 0;
 }
 #endif

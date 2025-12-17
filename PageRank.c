@@ -177,7 +177,7 @@ void pr_master(const char *csr_path,
     
     // get total number of files 
     FILE *f = fopen(csr_path, "rb");
-    if (!f) { perror("fopen csr path"); exit(1);}
+    if (!f) {exit(1);}
     int32_t n_total;
     fread(&n_total, sizeof(int32_t), 1, f);
     fclose(f);
