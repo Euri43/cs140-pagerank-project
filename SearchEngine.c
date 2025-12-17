@@ -102,6 +102,11 @@ int main(int argc, char **argv) {
                      csrp, NPROC, MAX_ITERS, alpha);
             system(runner);
         }
+
+        // cmd: QUERY, create a CSR and perform PageRank on a file
+        else if (strcmp(cmd, "QUERY") == 0) {
+            printf("Warning: QUERY not implemented.\n");
+        }
     }
 
     free(cmd);
