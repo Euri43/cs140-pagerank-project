@@ -166,14 +166,35 @@ void pr_master(const char *csr_path,
                double alpha,
                const char *tmp_dir,
                const char *rank_out_dir) {
+    
+    // Create the file directories
+    char run[512];
+    sprintf(run, "mkdir -p %s", tmp_dir);
+    system(run);
+
+    sprintf(run, "mkdir -p %s", rank_out_dir);
+    system(run);
+    
     // get total number of files 
     FILE *f = fopen(csr_path, "rb");
-    if (!f) {exit(1);}
+    if (!f) { perror("fopen csr path"); exit(1);}
     int32_t n_total;
     fread(&n_total, sizeof(int32_t), 1, f);
     fclose(f);
+
     char final_path[512];
     snprintf(final_path, sizeof(final_path), "%s/rank_iter.bin", rank_out_dir);
+
+    double *vec = malloc(n_total * sizeof(double));
+    for (int i = 0; i < n_total; i ++) {
+        vec[i] = 1.0 / n_total;
+    }
+
+    FILE *fvec = fopen(final_path, "wb");
+    fwrite(vec, sizeof(double), n_total, fvec);
+    fclose(fvec);
+    free(vec);
+
     for (int iter = 0; iter < num_iters; iter++) {
         // pr_map
         for (int w = 0; w < NPROC; w++) {
@@ -215,12 +236,28 @@ void pr_master(const char *csr_path,
         }
         fclose(final);
     }
+
+    // Print the final iteration representing the PageRank (Section 3.2.4.2)
+    FILE *rankings = fopen(final_path, "rb");
+    if (rankings) {
+        double res;
+        while (fread(&res, sizeof(double), 1, rankings) == 1) {
+            printf("%.10f\n", res);
+        }
+        fclose(rankings);
+    }
 }
 
 #ifndef PAGERANK_LIBRARY
 int main(int argc, char **argv) {
     if (argc < 2) {
         return 1;
+    }
+
+    // For SearchEngine
+    if (argc == 5 && strcmp(argv[1], "map") != 0 && strcmp(argv[1], "reduce") != 0 && strcmp(argv[1], "run") != 0) {
+        pr_master(argv[1], atoi(argv[2]), atoi(argv[3]), atof(argv[4]), "data/tmp", "data/pi");
+        return 0;
     }
 
     // Command: ./pagerank map <nproc> <iter> <csr> <pi_in> <tmp>
