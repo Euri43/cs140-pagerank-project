@@ -88,7 +88,9 @@ int csr_build_from_struct(const char *struct_path,
 
             // counts the number of outdeg and nnz
             for (char *name = strtok(tmp_copy, ","); name; name = strtok(NULL, ",")) {
-                outdeg[i]++; nnz++;
+                while (*name == ' ') name++;
+                int id = get_f_id(file_names, n, name);
+                if (id >= 0) {outdeg[i]++; nnz++;}
             }
             free(tmp_copy);
         }
@@ -131,6 +133,7 @@ int csr_build_from_struct(const char *struct_path,
 
             // builds the col_idx
             for (char *name = strtok(tmp_copy, ","); name; name = strtok(NULL, ",")) {
+                while (*name == ' ') name++;
                 int id = get_f_id(file_names, n, name);
                 if (id >= 0) {col_idx[start++] = id;}
             }
@@ -264,9 +267,9 @@ int load_rows(const char *csr_path,
     fread(g_partial_out->col_idx, sizeof(int32_t), g_partial_out->nnz, f);
 
     // Read outlinks into g_partial_out, offset skipping past col_idx entries
-    g_partial_out->outdeg = malloc(temp_n * sizeof(int32_t));
-    fseek(f, (temp_n + temp_nnz + 3) * sizeof(int32_t), SEEK_SET);
-    fread(g_partial_out->outdeg, sizeof(int32_t), temp_n, f);
+    g_partial_out->outdeg = malloc(g_partial_out->n * sizeof(int32_t));
+    fseek(f, (temp_n + temp_nnz + start_row + 3) * sizeof(int32_t), SEEK_SET);
+    fread(g_partial_out->outdeg, sizeof(int32_t), g_partial_out->n, f);
 
     // End of function; free memory + close file
     free(row);
@@ -344,18 +347,19 @@ void ppi_step_partial(const CSR *g,
     // Identify dangling nodes (Section 3.2.2)
     // Approach indicated by PageRank (Section 3.2.3.1.f)
     for (int i = start_row; i < end_row; i ++) {
-        if (dangling_out && g->outdeg[i] == 0) {
+        if (dangling_out && g->outdeg[i - start_row] == 0) {
             *dangling_out += pi_in[i];
         }
         else {
             for (int j = g->row_ptr[i - start_row]; j < g->row_ptr[i - start_row + 1]; j ++) {
                 int col = g->col_idx[j];
-                pi_out[col] += pi_in[i] / g->outdeg[i];
+                pi_out[col] += pi_in[i] / g->outdeg[i - start_row];
             }
         }
     }
 }
 
+#ifndef CSR_LIBRARY
 int main(int argc, char **argv) {
     if (argc < 4) {
         return 1;
@@ -376,3 +380,4 @@ int main(int argc, char **argv) {
 
     return 0;
 }
+#endif
